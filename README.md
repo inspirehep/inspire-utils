@@ -26,7 +26,7 @@
 ### About
 INSPIRE-specific utils.
 
-Supports Python 3.11–3.14.
+Supports Python >3.11
 
 
 ### Development
