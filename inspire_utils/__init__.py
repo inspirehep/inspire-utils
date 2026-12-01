@@ -21,4 +21,4 @@
 
 """INSPIRE-specific utils."""
 
-__version__ = "3.0.70"
+__version__ = "3.0.71"
