@@ -22,6 +22,7 @@
 from unittest.mock import patch
 
 import pytest
+from nameparser.config import Constants
 
 from inspire_utils.name import (
     ParsedName,
@@ -126,6 +127,18 @@ def test_normalize_name_handles_suffixes(input_author_name, expected):
 )
 def test_normalize_name_handles_titles(input_author_name, expected):
     assert normalize_name(input_author_name) == expected
+
+
+def test_format_name_without_titles_preserves_default_title_parsing():
+    assert format_name("Bennett, Ed", initials_only=True, without_titles=True) == "E. Bennett"
+    assert normalize_name("Sir John Smith") == "Smith, John"
+
+
+def test_parsed_name_without_titles_preserves_custom_titles():
+    constants = Constants(titles={"doctor"})
+    name = "Doctor Charles Jones"
+    assert ParsedName(name, constants=constants, without_titles=True).first == "Doctor Charles"
+    assert ParsedName(name, constants=constants).first == "Charles"
 
 
 def test_generate_name_variations_with_two_non_lastnames():

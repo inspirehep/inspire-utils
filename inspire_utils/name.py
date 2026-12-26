@@ -21,6 +21,7 @@
 
 import itertools
 import re
+from copy import copy
 from itertools import chain, product
 
 from nameparser import HumanName
@@ -100,11 +101,13 @@ class ParsedName:
                 for `HumanName` instantiation.
                 (Can be None, if provided it overwrites the default one generated in
                 :method:`prepare_nameparser_constants`.)
+            without_titles (bool): Treat titles as ordinary name parts for this name only.
         """
         if not constants:
             constants = ParsedName.constants
         if without_titles:
-            constants.titles = []
+            constants = copy(constants)
+            constants.titles = set()
 
         if isinstance(name, HumanName):
             self._parsed_name = name
@@ -180,7 +183,7 @@ class ParsedName:
         return self._parsed_name.suffix_list
 
     @classmethod
-    def loads(cls, name):
+    def loads(cls, name, *, without_titles=False):
         """Load a parsed name from a string.
 
         Raises:
@@ -194,7 +197,7 @@ class ParsedName:
         if not name or name.isspace():
             raise ValueError('name must not be empty')
 
-        return cls(name)
+        return cls(name, without_titles=without_titles)
 
     def dumps(self):
         """Dump the name to string, after normalizing it."""
@@ -540,6 +543,7 @@ def format_name(name, initials_only=False, without_titles=False):
         name (str): The name to format, in pretty much any format.
         initials_only (bool): ``True`` if we want the first names to be
             displayed with only the initial followed by a dot. ``False`` otherwise.
+        without_titles (bool): Treat titles as ordinary name parts for this name only.
 
     Examples:
     >>> format_name('Lieber, Stanley Martin')
@@ -549,8 +553,4 @@ def format_name(name, initials_only=False, without_titles=False):
     >>> format_name('Downey, Robert Jr.', initials_only=True)
     'R. Downey Jr.'
     """
-    return (
-        ParsedName(name=name, without_titles=without_titles)
-        .loads(name)
-        .pprint(initials_only)
-    )
+    return ParsedName.loads(name, without_titles=without_titles).pprint(initials_only)
